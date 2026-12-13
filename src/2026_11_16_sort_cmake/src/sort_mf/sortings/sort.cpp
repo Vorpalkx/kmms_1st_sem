@@ -425,32 +425,27 @@ namespace {
   void msd_post_sort(int* arr, int beg, int end, int d) {
       if (end - beg + 1 <= 1 || d < 0) return;
 
-      // k - количество цифр 0..9
       const int k = 10;
       int* count = new int[k + 1];
       for (int i = 0; i < k + 1; i++) {
           count[i] = 0;
       }
 
-      // 1. Подсчёт частот
       for (int i = beg; i <= end; i++) {
           int dig = digit(arr[i], d);
           count[dig + 1]++;
       }
 
-      // 2. Префиксные суммы → начальные позиции карманов
       for (int i = 0; i < k; i++) {
           count[i + 1] += count[i];
       }
 
-      // 3. Распределение во временный массив
       int* arr_copy = new int[end - beg + 1];
       for (int i = beg; i <= end; i++) {
           int dig = digit(arr[i], d);
           arr_copy[count[dig]++] = arr[i];
       }
 
-      // 4. Копирование обратно
       for (int i = 0; i < (end - beg + 1); i++) {
           arr[beg + i] = arr_copy[i];
       }
@@ -526,5 +521,5 @@ void biv::lsd_sort(int* arr, const int size) {
       max_val /= 10;
       max_digit++;
   }
-  msd_post_sort(arr, size, 10, max_digit);
+  lsd_post_sort(arr, size, 10, max_digit + 1);
 }
