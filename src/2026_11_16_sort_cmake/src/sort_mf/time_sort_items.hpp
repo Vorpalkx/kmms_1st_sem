@@ -17,4 +17,7 @@ namespace STram {
   extern const SortInfo QUICK_SORT;
   extern const SortInfo MERGE_SORT;
   extern const SortInfo HEAP_SORT;
+  extern const SortInfo INTRO_SORT;
+  extern const SortInfo MSD_SORT;
+  extern const SortInfo LSD_SORT;
 }

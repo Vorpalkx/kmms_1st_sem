@@ -15,4 +15,7 @@ namespace biv {
   void quick_sort(int* arr, const int size);
   void merge_sort(int* arr, const int size);
   void heap_sort(int* arr, const int size);
+  void intro_sort(int* arr, const int size);
+  void msd_sort(int* arr, const int size);
+  void lsd_sort(int* arr, const int size);
 }

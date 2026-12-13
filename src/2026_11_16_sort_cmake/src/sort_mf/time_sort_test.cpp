@@ -99,6 +99,21 @@ int main() {
   STram::time_sort(&STram::HEAP_SORT, array1, SIZE1, report);
   STram::time_sort(&STram::HEAP_SORT, array2, SIZE2, report);
 
+  report << "\n---\n\n";
+
+  STram::time_sort(&STram::INTRO_SORT, array1, SIZE1, report);
+  STram::time_sort(&STram::INTRO_SORT, array2, SIZE2, report);
+
+  report << "\n---\n\n";
+
+  STram::time_sort(&STram::MSD_SORT, array1, SIZE1, report);
+  STram::time_sort(&STram::MSD_SORT, array2, SIZE2, report);
+
+  report << "\n---\n\n";
+
+  STram::time_sort(&STram::LSD_SORT, array1, SIZE1, report);
+  STram::time_sort(&STram::LSD_SORT, array2, SIZE2, report);
+
   return 0;
 }
 

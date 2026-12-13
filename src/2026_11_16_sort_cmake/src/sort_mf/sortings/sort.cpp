@@ -1,7 +1,10 @@
 #include "sort.hpp"
 
 #include <algorithm>
+#include <cmath>
 #include <utility>
+
+const int INSERTION_THRESHOLD = 16;
 
 void biv::bubble_sort_classic(int* arr, const int size) {
   for (int i = 0; i < size - 1; i++) {
@@ -219,10 +222,11 @@ namespace {
   void quick_sort_range(int* arr, int begin, int end) {
     if (begin >= end) return;
 
-    int mid = (begin + end) / 2;
-    int pivot = arr[begin] + arr[mid] + arr[end] -
-      std::min({arr[begin], arr[mid], arr[end]}) -
-      std::max({arr[begin], arr[mid], arr[end]});
+    int mid = begin + (end - begin) / 2;
+    if (arr[mid] < arr[begin])  std::swap(arr[begin], arr[mid]);
+    if (arr[end] < arr[begin]) std::swap(arr[begin], arr[end]);
+    if (arr[end] < arr[mid]) std::swap(arr[mid], arr[end]);
+    int pivot = arr[mid];
 
     int i = begin, j = end;
     while(i <= j) {
@@ -328,4 +332,199 @@ void biv::heap_sort(int* arr, const int size) {
     std::swap(arr[0], arr[i]);
     heapify(arr, i, 0);
   }
+}
+
+namespace {
+  void insertion_sort(int* arr, int low, int high) {
+      for (int i = low + 1; i <= high; i++) {
+          int key = arr[i];
+          int j = i - 1;
+          while (j >= low && arr[j] > key) {
+              arr[j + 1] = arr[j];
+              j--;
+          }
+          arr[j + 1] = key;
+      }
+  }
+
+  void intro_heapify(int* arr, int n, int root, int offset) {
+      int largest = root;
+      int left  = 2 * root + 1;
+      int right = 2 * root + 2;
+
+      if (left < n && arr[offset + left] > arr[offset + largest]) {
+          largest = left;
+      }
+      if (right < n && arr[offset + right] > arr[offset + largest]) {
+          largest = right;
+      }
+
+      if (largest != root) {
+          std::swap(arr[offset + root], arr[offset + largest]);
+          intro_heapify(arr, n, largest, offset);
+      }
+  }
+
+  void heapsort(int* arr, int low, int high) {
+      int n = high - low + 1;
+
+      for (int i = n / 2 - 1; i >= 0; i--) {
+          intro_heapify(arr, n, i, low);
+      }
+
+      for (int i = n - 1; i > 0; i--) {
+          std::swap(arr[low], arr[low + i]);
+          intro_heapify(arr, i, 0, low);
+      }
+  }
+
+  void IntroSort_rec(int* arr, int low, int high, int depth) {
+      if (low >= high) return;
+      int size = high - low + 1;
+
+      if (size <= INSERTION_THRESHOLD) {
+          insertion_sort(arr, low, high);
+          return;
+      }
+
+      if (depth == 0) {
+          heapsort(arr, low, high);
+          return;
+      }
+
+      int mid = low + (high - low) / 2;
+      if (arr[mid] < arr[low])  std::swap(arr[low], arr[mid]);
+      if (arr[high] < arr[low]) std::swap(arr[low], arr[high]);
+      if (arr[high] < arr[mid]) std::swap(arr[mid], arr[high]);
+      int pivot = arr[mid];
+
+      int i = low, j = high;
+      while (i <= j) {
+          while (arr[i] < pivot) i++;
+          while (arr[j] > pivot) j--;
+          if (i <= j) std::swap(arr[i++], arr[j--]);
+      }
+
+      IntroSort_rec(arr, low, j, depth - 1);
+      IntroSort_rec(arr, i, high, depth - 1);
+  }
+}
+
+void biv::intro_sort (int* arr, int size) {
+  if (size <= 1) return;
+
+  int max_depth = 2 * floor(log2(size));
+  IntroSort_rec(arr, 0, size - 1, max_depth);
+}
+
+namespace {
+  int digit(int num, int d) {
+      return (num / static_cast<int>(std::pow(10, d))) % 10;
+  }
+
+  void msd_post_sort(int* arr, int beg, int end, int d) {
+      if (end - beg + 1 <= 1 || d < 0) return;
+
+      // k - количество цифр 0..9
+      const int k = 10;
+      int* count = new int[k + 1];
+      for (int i = 0; i < k + 1; i++) {
+          count[i] = 0;
+      }
+
+      // 1. Подсчёт частот
+      for (int i = beg; i <= end; i++) {
+          int dig = digit(arr[i], d);
+          count[dig + 1]++;
+      }
+
+      // 2. Префиксные суммы → начальные позиции карманов
+      for (int i = 0; i < k; i++) {
+          count[i + 1] += count[i];
+      }
+
+      // 3. Распределение во временный массив
+      int* arr_copy = new int[end - beg + 1];
+      for (int i = beg; i <= end; i++) {
+          int dig = digit(arr[i], d);
+          arr_copy[count[dig]++] = arr[i];
+      }
+
+      // 4. Копирование обратно
+      for (int i = 0; i < (end - beg + 1); i++) {
+          arr[beg + i] = arr_copy[i];
+      }
+
+      int start = beg;
+      for (int i = 0; i < k; i++) {
+          int bucket_end = beg + count[i] - 1;
+          msd_post_sort(arr, start, bucket_end, d - 1);
+          start = bucket_end + 1;
+      }
+
+      delete[] count;
+      delete[] arr_copy;
+  }
+
+  void lsd_post_sort(int* arr, const int size, const int k, const int max_digits) {
+      int* arr_copy = new int[size];
+
+      for (int d = 0; d < max_digits; d++) {
+          int* count = new int[k + 1];
+          for (int i = 0; i < k + 1; i++) {
+              count[i] = 0;
+          }
+
+          for (int i = 0; i < size; i++) {
+              count[digit(arr[i], d) + 1]++;
+          }
+
+          for (int i = 0; i < k; i++) {
+              count[i + 1] += count[i];
+          }
+
+          for (int i = 0; i < size; i++) {
+              int dig = digit(arr[i], d);
+              arr_copy[count[dig]++] = arr[i];
+          }
+
+          for (int i = 0; i < size; i++) {
+              arr[i] = arr_copy[i];
+          }
+
+          delete[] count;
+      }
+
+      delete[] arr_copy;
+  }
+}
+
+void biv::msd_sort(int* arr, const int size) {
+  int max_val = 0;
+
+  for (int i = 0; i < size; i++) {
+      max_val = std::max(max_val, abs(arr[i]));
+  }
+
+  int max_digit = 0;
+  while (max_val >= 10) {
+      max_val /= 10;
+      max_digit++;
+  }
+  msd_post_sort(arr, 0, size - 1, max_digit);
+}
+
+void biv::lsd_sort(int* arr, const int size) {
+  int max_val = 0;
+
+  for (int i = 0; i < size; i++) {
+      max_val = std::max(max_val, abs(arr[i]));
+  }
+
+  int max_digit = 0;
+  while (max_val >= 10) {
+      max_val /= 10;
+      max_digit++;
+  }
+  msd_post_sort(arr, size, 10, max_digit);
 }

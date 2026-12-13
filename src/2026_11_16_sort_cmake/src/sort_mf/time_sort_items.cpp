@@ -56,3 +56,15 @@ const STram::SortInfo STram::MERGE_SORT = {
 const STram::SortInfo STram::HEAP_SORT = {
   "heap_sort", biv::heap_sort
 };
+
+const STram::SortInfo STram::INTRO_SORT = {
+  "intro_sort", biv::intro_sort
+};
+
+const STram::SortInfo STram::MSD_SORT = {
+  "msd_sort", biv::msd_sort
+};
+
+const STram::SortInfo STram::LSD_SORT = {
+  "lsd_sort", biv::lsd_sort
+};
